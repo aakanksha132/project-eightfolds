@@ -1,0 +1,132 @@
+<div class="layout-wrapper d-flex flex-column min-vh-100">
+  <app-sidebar (sidebarStateChange)="isSidebarOpen = $event"></app-sidebar>
+
+  <div class="main-content" [class.sidebar-closed]="!isSidebarOpen">
+    <div class="container-fluid px-4">
+      <!-- Attendance Records Grid Card -->
+      <mat-card class="mb-4 rounded shadow">
+        <mat-card-header class="mb-3 pb-3 border-bottom">
+          <mat-card-title class="d-flex align-items-center gap-2 fw-semibold text-dark">
+            <mat-icon class="card-icon text-primary">table_chart</mat-icon>
+            Attendance Records
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <!-- Date Filter Section -->
+          <div class="filter-section mb-4 p-3 bg-light rounded">
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+              <mat-form-field appearance="outline" class="flex-grow-1" style="min-width: 200px;">
+                <mat-label>Start Date</mat-label>
+                <input matInput [matDatepicker]="startPicker" [formControl]="startDateFilter">
+                <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+                <mat-datepicker #startPicker></mat-datepicker>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="flex-grow-1" style="min-width: 200px;">
+                <mat-label>End Date</mat-label>
+                <input matInput [matDatepicker]="endPicker" [formControl]="endDateFilter">
+                <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+                <mat-datepicker #endPicker></mat-datepicker>
+              </mat-form-field>
+
+              <!-- Download and Refresh Buttons -->
+              <div class="d-flex gap-2 align-items-end">
+                <button mat-raised-button color="primary" (click)="downloadReport()" class="download-btn">
+                  <mat-icon>download</mat-icon>
+                  <span>Download</span>
+                </button>
+                <button mat-raised-button color="accent" (click)="refreshReport()" class="refresh-btn">
+                  <mat-icon>refresh</mat-icon>
+                  <span>Refresh</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Table: Show only when data is present -->
+          <div class="table-container" *ngIf="filteredRecords.length > 0">
+            <table mat-table [dataSource]="dataSource" class="attendance-table">
+              <!-- Date Column -->
+              <ng-container matColumnDef="date">
+                <th mat-header-cell *matHeaderCellDef>Date</th>
+                <td mat-cell *matCellDef="let record">{{ formatDateForTable(record.date) }}</td>
+              </ng-container>
+
+              <!-- Day Column -->
+              <ng-container matColumnDef="day">
+                <th mat-header-cell *matHeaderCellDef>Day</th>
+                <td mat-cell *matCellDef="let record" class="fw-semibold text-primary">{{ record.day }}</td>
+              </ng-container>
+
+              <!-- Status Column -->
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Status</th>
+                <td mat-cell *matCellDef="let record">
+                  <mat-chip [class]="getStatusClass(record.status)" class="fw-semibold small">
+                    <mat-icon class="chip-icon me-1">{{ record.status === 'Present' ? 'check_circle' : 'cancel' }}</mat-icon>
+                    {{ record.status }}
+                  </mat-chip>
+                </td>
+              </ng-container>
+
+              <!-- Check-in Time Column -->
+              <ng-container matColumnDef="checkInTime">
+                <th mat-header-cell *matHeaderCellDef>Check-in Time</th>
+                <td mat-cell *matCellDef="let record">
+                  <div class="d-flex align-items-center gap-2">
+                    <span>{{ record.checkInTime || '-' }}</span>
+                  </div>
+                </td>
+              </ng-container>
+
+              <!-- Remarks Column -->
+              <ng-container matColumnDef="remarks">
+                <th mat-header-cell *matHeaderCellDef>Remarks</th>
+                <td mat-cell *matCellDef="let record">
+                  <div class="d-flex align-items-center gap-2">
+                    <mat-icon class="text-secondary" *ngIf="record.remarks">note</mat-icon>
+                    <span class="text-muted" *ngIf="!record.remarks || record.remarks === ''">-</span>
+                    <span *ngIf="record.remarks && record.remarks !== ''">{{ record.remarks }}</span>
+                  </div>
+                </td>
+              </ng-container>
+
+              <!-- Check-out Time Column -->
+              <ng-container matColumnDef="checkOutTime">
+                <th mat-header-cell *matHeaderCellDef>Check-out Time</th>
+                <td mat-cell *matCellDef="let record">
+                  <div class="d-flex align-items-center gap-2">
+                    <span>{{ record.checkOutTime || '-' }}</span>
+                  </div>
+                </td>
+              </ng-container>
+
+              <!-- Working Hours Column -->
+              <ng-container matColumnDef="workingHours">
+                <th mat-header-cell *matHeaderCellDef>Working Hours</th>
+                <td mat-cell *matCellDef="let record">
+                  <div class="d-flex align-items-center gap-2">
+                    <strong class="text-info">{{ record.workingHours || '-' }}</strong>
+                  </div>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns" class="table-header-row"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns;" 
+                  [class.today-row]="isToday(row.date)"
+                  [class.present-row]="row.status === 'Present'"
+                  [class.absent-row]="row.status === 'Absent'"
+                  class="table-row"></tr>
+            </table>
+          </div>
+
+          <!-- No data message: Show only when no data is present -->
+          <div *ngIf="filteredRecords.length === 0" class="no-data d-flex flex-column align-items-center justify-content-center p-5 text-muted">
+            <mat-icon class="mb-3 opacity-50">event_busy</mat-icon>
+            <p class="mb-0">No Records are Available</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

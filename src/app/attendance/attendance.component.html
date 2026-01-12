@@ -1,0 +1,136 @@
+<div class="layout-wrapper">
+  <app-sidebar (sidebarStateChange)="isSidebarOpen = $event"></app-sidebar>
+
+  <div class="main-content" [class.sidebar-closed]="!isSidebarOpen"> 
+    <div class="attendance-container">
+      <!-- Check-in Form Card -->
+      <div class="card checkin-card shadow-sm mb-4">
+        <div class="card-body">
+          <div class="checkin-section">
+            <div class="checkin-info">
+              <div class="info-item">
+                <i class="bi bi-box-arrow-in-right info-icon"></i>
+                <div>
+                  <span class="info-label">Check-in Time</span>
+                  <span class="info-value">
+                    <span *ngIf="todayCheckInTime">
+                      {{ todayCheckInTime }}
+                    </span>
+                    <span *ngIf="!todayCheckInTime">Not checked in</span>
+                  </span>
+                </div>
+              </div>
+              <div class="info-item" *ngIf="todayCheckOutTime">
+                <i class="bi bi-box-arrow-right info-icon"></i>
+                <div>
+                  <span class="info-label">Check-out Time</span>
+                  <span class="info-value">{{ todayCheckOutTime }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="checkin-actions">
+              <button 
+                type="button"
+                class="btn btn-primary checkin-btn"
+                (click)="openCheckInForm()"
+                [disabled]="isCheckedIn">
+                <i class="bi bi-hand-index"></i>
+                {{ isCheckedIn ? 'Checked In' : 'Check In' }}
+              </button>
+              <button 
+                type="button"
+                class="btn btn-success checkout-btn"
+                (click)="checkOut()"
+                [disabled]="!isCheckedIn || !!todayCheckOutTime">
+                <i class="bi bi-box-arrow-right"></i>
+                {{ todayCheckOutTime ? 'Checked Out' : 'Check Out' }}
+              </button>
+              <button 
+                type="button"
+                class="btn btn-secondary reset-btn"
+                (click)="resetTodayRecord()"
+                [disabled]="!isCheckedIn && !todayCheckOutTime"
+                title="Reset today's record for demo">
+                <i class="bi bi-arrow-clockwise"></i>
+                Edit
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Statistics Grid -->
+      <div class="stats-grid">
+        <div class="stat-item total">
+          <i class="bi bi-calendar3 stat-icon"></i>
+          <div class="stat-content">
+            <span class="stat-label">Total</span>
+            <span class="stat-value">{{ getStats().total }}</span>
+          </div>
+        </div>
+        <div class="stat-item present" [ngClass]="presentStatColorClass">
+          <i class="bi bi-check-circle stat-icon"></i>
+          <div class="stat-content">
+            <span class="stat-label">Present</span>
+            <span class="stat-value">{{ getStats().present }}</span>
+          </div>
+        </div>
+        <div class="stat-item absent">
+          <i class="bi bi-x-circle stat-icon"></i>
+          <div class="stat-content">
+            <span class="stat-label">Absent</span>
+            <span class="stat-value">{{ getStats().absent }}</span>
+          </div>
+        </div>
+        <div class="stat-item hours">
+          <i class="bi bi-clock stat-icon"></i>
+          <div class="stat-content">
+            <span class="stat-label">Avg Working Hours</span>
+            <span class="stat-value">{{ getStats().avgHours }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart Card -->
+      <div class="card chart-card shadow-sm">
+        <div class="card-header">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-bar-chart card-icon"></i>
+            Daily Check-in Time
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" *ngIf="chartData.length > 0; else noChartData">
+            <div class="chart-y-axis">
+              <span *ngFor="let tick of [8, 10, 12, 14, 16, 18]" class="y-tick">
+                {{ tick }}:00
+              </span>
+            </div>
+            <div class="chart-bars">
+              <div 
+                *ngFor="let data of chartData" 
+                class="chart-bar-wrapper"
+                [attr.title]="data.day + ' - ' + data.label">
+                <div class="chart-bar-container">
+                  <div 
+                    class="chart-bar" 
+                    [style.height.%]="getCheckInPercentage(data.time)"
+                    [style.background]="getBarColor(data.time)">
+                    <span class="bar-label">{{ data.label }}</span>
+                  </div>
+                </div>
+                <div class="bar-day">{{ data.day }}</div>
+              </div>
+            </div>
+          </div>
+          <ng-template #noChartData>
+            <div class="no-chart-data">
+              <i class="bi bi-bar-chart"></i>
+              <p>No check-in data available</p>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,56 @@
+<div class="checkin-form-dialog">
+  <div class="dialog-header">
+    <h2 mat-dialog-title class="dialog-title">
+      <mat-icon>check_circle</mat-icon>
+      <span>Check-In</span>
+    </h2>
+    <button mat-icon-button class="close-btn" (click)="onCancel()" aria-label="Close">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-dialog-content>
+    <form [formGroup]="checkInForm" class="checkin-form">
+      <div class="form-group">
+        <mat-form-field appearance="outline">
+          <mat-label>Date</mat-label>
+          <input matInput [value]="formattedDate" readonly disabled>
+          <mat-icon matPrefix>calendar_today</mat-icon>
+        </mat-form-field>
+      </div>
+
+      <div class="form-group">
+        <mat-form-field appearance="outline">
+          <mat-label>Check-in Time</mat-label>
+          <input matInput formControlName="checkInTime">
+          <mat-icon matPrefix>access_time</mat-icon>
+        </mat-form-field>
+      </div>
+
+      <div class="form-group">
+        <mat-form-field appearance="outline">
+          <mat-label>Remarks (Optional)</mat-label>
+          <textarea matInput formControlName="remarks" rows="3" placeholder="Add any additional remarks..."></textarea>
+          <mat-icon matPrefix>note</mat-icon>
+          <mat-hint>Maximum 500 characters</mat-hint>
+          <mat-error *ngIf="checkInForm.get('remarks')?.hasError('maxlength')">
+            Remarks cannot exceed 500 characters
+          </mat-error>
+        </mat-form-field>
+      </div>
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="dialog-actions">
+    <button 
+      mat-raised-button 
+      color="primary"
+      class="submit-btn"
+      (click)="onSubmit()"
+      [disabled]="checkInForm.invalid || isSubmitting">
+      <mat-icon>{{ isSubmitting ? 'hourglass_empty' : 'check' }}</mat-icon>
+      <span>{{ isSubmitting ? 'Submitting...' : 'Submit' }}</span>
+    </button>
+  </mat-dialog-actions>
+</div>
+

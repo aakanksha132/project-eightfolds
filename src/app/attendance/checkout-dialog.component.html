@@ -1,0 +1,52 @@
+<div class="checkout-dialog">
+  <div class="dialog-header">
+    <h2 mat-dialog-title class="dialog-title">
+      <mat-icon>exit_to_app</mat-icon>
+      <span>Check-Out</span>
+    </h2>
+    <button mat-icon-button class="close-btn" (click)="onCancel()" aria-label="Close">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-dialog-content>
+    <form [formGroup]="checkoutForm" class="checkout-form">
+      <div class="form-group">
+        <mat-form-field appearance="outline">
+          <mat-label>Date</mat-label>
+          <input matInput [value]="formattedDate" readonly disabled>
+          <mat-icon matPrefix>calendar_today</mat-icon>
+        </mat-form-field>
+      </div>
+
+      <div class="form-group">
+        <mat-form-field appearance="outline">
+          <mat-label>Check-in Time</mat-label>
+          <input matInput formControlName="checkInTime" readonly>
+          <mat-icon matPrefix>login</mat-icon>
+        </mat-form-field>
+      </div>
+
+      <div class="form-group">
+        <mat-form-field appearance="outline">
+          <mat-label>Check-out Time</mat-label>
+          <input matInput formControlName="checkOutTime">
+          <mat-icon matPrefix>logout</mat-icon>
+        </mat-form-field>
+      </div>
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="dialog-actions">
+    <button 
+      mat-raised-button 
+      color="primary"
+      class="submit-btn"
+      (click)="onSubmit()"
+      [disabled]="isSubmitting">
+      <mat-icon>{{ isSubmitting ? 'hourglass_empty' : 'check' }}</mat-icon>
+      <span>{{ isSubmitting ? 'Submitting...' : 'Submit' }}</span>
+    </button>
+  </mat-dialog-actions>
+</div>
+

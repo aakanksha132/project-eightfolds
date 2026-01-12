@@ -1,0 +1,65 @@
+<div class="login-bg d-flex align-items-center justify-content-center">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-6 col-lg-4">
+        <mat-card class="login-card p-4 p-md-5">
+          <div class="text-center mb-4">
+            <h2 class="mb-2">Welcome Back</h2>
+            <p class="text-muted mb-4">Please sign in to continue</p>
+          </div>
+          <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+            <mat-form-field appearance="outline" class="w-100 mb-3">
+              <mat-label>Email address</mat-label>
+              <input matInput type="email" formControlName="email" />
+              <mat-icon matPrefix>mail_outline</mat-icon>
+
+              <mat-error *ngIf="loginForm.get('email')?.hasError('required')">
+                Email is required
+              </mat-error>
+              <mat-error *ngIf="loginForm.get('email')?.hasError('email')">
+                Enter a valid email
+              </mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="w-100 mb-3">
+              <mat-label>Password</mat-label>
+              <input
+                matInput
+                [type]="hidePassword ? 'password' : 'text'"
+                formControlName="password"
+              />
+              <mat-icon matPrefix>lock_outline</mat-icon>
+              <button
+                mat-icon-button
+                matSuffix
+                type="button"
+                (click)="hidePassword = !hidePassword">
+                <mat-icon>
+                  {{ hidePassword ? 'visibility_off' : 'visibility' }}
+                </mat-icon>
+              </button>
+              <mat-error *ngIf="loginForm.get('password')?.hasError('required')">
+                Password is required
+              </mat-error>
+            </mat-form-field>
+            <div class="text-end mb-4">
+              <a (click)="onForgotPassword($event)" class="text-decoration-none">Forgot password?</a>
+            </div>
+            <div class="text-center">
+              <button
+                mat-raised-button
+                class="login-btn"
+                type="submit"
+                [disabled]="loginForm.invalid">
+                Sign In
+              </button>
+            </div>
+          </form>
+          <div class="text-center mt-3">
+            <span class="text-muted">Don't have an account? </span>
+            <a (click)="onSignUp($event)" class="signup-link text-decoration-none">Sign up</a>
+          </div>
+        </mat-card>
+      </div>
+    </div>
+  </div>
+</div>
